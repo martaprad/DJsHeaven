@@ -1,0 +1,150 @@
+<section class="timeline-shell" aria-label="Línea temporal del secuenciador">
+  <div class="timeline-toolbar">
+    <div class="timeline-title">
+      <h2>Línea Temporal ({{ activeSignaturesLabel() }})</h2>
+      @if (selectedSample) {
+        <span class="selected-pill">Sample activo: <strong>{{ selectedSample.name }}</strong> (clic en cualquier beat para colocar)</span>
+      } @else {
+        <span class="hint-pill">Cambia el compás de cada barra arriba · Arrastra o pulsa un clip para editarlo</span>
+      }
+    </div>
+    <div class="toolbar-btns">
+      <button type="button" class="add-track-btn" title="Añadir otro compás al final" (click)="onAddBar()">
+        + Compás
+      </button>
+      <button type="button" class="add-track-btn" (click)="onAddTrack()">+ Añadir Pista</button>
+    </div>
+  </div>
+
+  <div class="timeline-scroll" (dragleave)="onTimelineDragLeave($event)">
+    <div class="timeline-header-row" [style.min-width.px]="timelineWidthPx()">
+      <div class="track-label-col header-cell">PISTAS</div>
+      <div class="ruler-track">
+        @for (bar of barLayouts(); track bar.barIndex) {
+          <div class="ruler-bar" [style.flex]="bar.durationBeats + ' 0 0%'">
+            <div class="bar-top">
+              <span class="bar-num">Bar {{ bar.barIndex + 1 }}</span>
+              <select
+                class="bar-ts-select"
+                [attr.aria-label]="'Compás de la barra ' + (bar.barIndex + 1)"
+                title="Cambiar compás de esta barra"
+                [value]="formatTimeSignature(bar.timeSignature)"
+                (change)="onBarTimeSignatureChange(bar, $event)"
+              >
+                @for (ts of supportedTimeSignatures; track ts[0] + '/' + ts[1]) {
+                  <option [value]="formatTimeSignature(ts)">{{ formatTimeSignature(ts) }}</option>
+                }
+              </select>
+            </div>
+            <div class="bar-pulses">
+              @for (p of [].constructor(bar.beatCount); track $index) {
+                <span class="pulse-num">{{ $index + 1 }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div
+      class="tracks-container"
+      [style.min-width.px]="timelineWidthPx()"
+      [class.clip-drag-passthrough]="isClipPointerPassthrough()"
+    >
+      @for (track of projectService.tracks(); track track.id) {
+        <div
+          class="track-row"
+          [class.selected-track]="projectService.selectedTrackId() === track.id"
+          [class.muted-track]="track.muted"
+          (click)="selectTrack(track.id)"
+        >
+          <div class="track-label-col track-header" [style.border-left-color]="track.color">
+            <input
+              class="track-name-input"
+              type="text"
+              [attr.data-track-name-id]="track.id"
+              [attr.aria-label]="'Nombre de la pista ' + track.name"
+              title="Haz clic para cambiar el nombre de la pista"
+              [value]="track.name"
+              (click)="$event.stopPropagation(); selectTrack(track.id)"
+              (change)="onTrackNameChange(track, $event)"
+              (keydown)="onTrackNameKeydown($event)"
+            />
+            <span class="track-clip-count">{{ track.clips.length }} clip(s)</span>
+          </div>
+
+          <div class="track-lane">
+            <div class="beat-cells-layer">
+              @for (cell of cells(); track cell.key) {
+                <div
+                  class="beat-cell"
+                  [style.flex]="cell.beatStep + ' 0 0%'"
+                  [class.bar-start]="cell.isBarStart"
+                  [class.drop-target]="isDropTarget(track.id, cell.startBeat)"
+                  (click)="onCellClick(track, cell.startBeat)"
+                  (dragover)="onDragOver($event, track, cell.startBeat)"
+                  (drop)="onCellDrop($event, track, cell.startBeat)"
+                  [title]="'Bar ' + (cell.barIndex + 1) + ' · Pulso ' + (cell.pulseIndex + 1) + ' (beat ' + cell.startBeat + ')'"
+                ></div>
+              }
+            </div>
+
+            <div class="clips-layer">
+              @for (clip of track.clips; track clip.id) {
+                <div
+                  class="placed-clip"
+                  [class.clip-muted]="clip.muted"
+                  [class.clip-selected]="isClipSelected(track.id, clip.id)"
+                  [class.clip-dragging]="draggingClip()?.clipId === clip.id"
+                  [style.left.%]="getClipLeftPercent(clip)"
+                  [style.width.%]="getClipWidthPercent(clip)"
+                  [style.background]="track.color"
+                  draggable="true"
+                  title="Haz clic para editar en el DJ Deck o arrastra a otro beat/pista"
+                  (dragstart)="onClipDragStart($event, track.id, clip)"
+                  (dragend)="endClipDrag()"
+                  (click)="onClipClick(track.id, clip, $event)"
+                >
+                  <div class="clip-info">
+                    <span class="clip-label" [title]="getSampleName(clip.sampleId)">
+                      {{ getSampleName(clip.sampleId) }}
+                    </span>
+                    @if (clip.playbackRateMultiplier && clip.playbackRateMultiplier !== 1) {
+                      <span class="clip-rate-badge">{{ clip.playbackRateMultiplier.toFixed(2) }}×</span>
+                    }
+                  </div>
+                  <div class="clip-btns">
+                    <button
+                      type="button"
+                      class="clip-mini-btn"
+                      [class.active]="clip.muted"
+                      title="Silenciar este clip (Mute)"
+                      (click)="toggleClipMute(track.id, clip, $event)"
+                    >
+                      M
+                    </button>
+                    <button
+                      type="button"
+                      class="clip-mini-btn clip-del"
+                      title="Eliminar este clip"
+                      (click)="removeClip(track.id, clip.id, $event)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <div class="playhead-overlay" aria-hidden="true">
+        <div class="playhead-track-spacer"></div>
+        <div class="playhead-rail">
+          <div class="playhead-line" [style.left.%]="playheadPercent()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

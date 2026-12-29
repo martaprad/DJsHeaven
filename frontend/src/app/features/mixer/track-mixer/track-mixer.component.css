@@ -1,0 +1,107 @@
+.mixer-shell {
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border-top: 3px solid #475569;
+  padding: 0.55rem 0.85rem;
+}
+
+.mixer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.mixer-header h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.mixer-note {
+  font-size: 0.7rem;
+  color: #334155;
+}
+
+.mixer-strips {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.channel-strip {
+  min-width: 132px;
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+  border: 2px solid #64748b;
+  border-radius: 6px;
+  padding: 0.4rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.channel-strip.is-selected {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 1px #ea580c;
+}
+
+.strip-accent {
+  height: 5px;
+  border-radius: 3px;
+}
+
+.strip-name {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.strip-control input[type='range'] {
+  width: 100%;
+}
+
+.strip-buttons {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.ms-btn {
+  flex: 1;
+  padding: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  background: #f1f5f9;
+  cursor: pointer;
+}
+
+.ms-btn.mute-active {
+  background: #ef4444;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.ms-btn.solo-active {
+  background: #facc15;
+  border-color: #a16207;
+  color: #1c1917;
+}
+
+.del-btn:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}

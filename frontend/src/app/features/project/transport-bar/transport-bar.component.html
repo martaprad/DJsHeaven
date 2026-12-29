@@ -1,0 +1,195 @@
+<header class="transport-shell">
+  <div class="brand-block">
+    <div class="brand-badge">Y2K</div>
+    <div class="brand-meta">
+      <h1 class="brand-title">DJsHeaven Studio</h1>
+      <input
+        class="project-name-input"
+        type="text"
+        aria-label="Nombre del proyecto"
+        [value]="projectService.project().name"
+        (change)="onProjectNameInput($event)"
+      />
+    </div>
+  </div>
+
+  <div class="transport-controls" role="group" aria-label="Controles de reproducción">
+    <button
+      type="button"
+      class="y2k-btn btn-play"
+      [class.is-active]="scheduler.playbackState() === 'playing'"
+      [disabled]="scheduler.isLoadingAudio()"
+      (click)="scheduler.play()"
+      title="Reproducir"
+    >
+      ▶ Play
+    </button>
+    <button
+      type="button"
+      class="y2k-btn"
+      [class.is-active]="scheduler.playbackState() === 'paused'"
+      [disabled]="scheduler.playbackState() !== 'playing'"
+      (click)="scheduler.pause()"
+      title="Pausar"
+    >
+      ❚❚ Pause
+    </button>
+    <button
+      type="button"
+      class="y2k-btn btn-stop"
+      (click)="scheduler.stop()"
+      title="Detener y volver al inicio"
+    >
+      ■ Stop
+    </button>
+    <button
+      type="button"
+      class="y2k-btn"
+      [disabled]="scheduler.isLoadingAudio()"
+      (click)="scheduler.restart()"
+      title="Reiniciar desde el compás 1"
+    >
+      ↺ Reiniciar
+    </button>
+  </div>
+
+  <div class="lcd-panel" aria-live="off">
+    <div class="lcd-cell">
+      <span class="lcd-label">BAR : BEAT</span>
+      <span class="lcd-value">{{ formattedPosition() }}</span>
+    </div>
+    <div class="lcd-cell">
+      <span class="lcd-label">COMPÁS</span>
+      <span class="lcd-value">{{ activeTimeSignature() }}</span>
+    </div>
+    <div class="lcd-cell">
+      <span class="lcd-label">ESTADO</span>
+      <span class="lcd-value lcd-status">
+        @if (scheduler.isLoadingAudio()) {
+          LOADING
+        } @else if (audioExport.isExporting()) {
+          EXPORT
+        } @else {
+          {{ scheduler.playbackState().toUpperCase() }}
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="tempo-and-master">
+    <label class="control-group">
+      <span>BPM ({{ projectService.bpm() }})</span>
+      <div class="bpm-inputs">
+        <input
+          type="range"
+          [min]="minBpm"
+          [max]="maxBpm"
+          [value]="projectService.bpm()"
+          (input)="onBpmChange($event)"
+        />
+        <input
+          class="bpm-number"
+          type="number"
+          [min]="minBpm"
+          [max]="maxBpm"
+          [value]="projectService.bpm()"
+          (change)="onBpmChange($event)"
+        />
+      </div>
+    </label>
+
+    <label class="control-group">
+      <span>Compases</span>
+      <select [value]="projectService.totalBars()" (change)="onBarsChange($event)">
+        @for (bars of barOptions; track bars) {
+          <option [value]="bars">{{ bars }} bars</option>
+        }
+        @if (!barOptions.includes(projectService.totalBars())) {
+          <option [value]="projectService.totalBars()">{{ projectService.totalBars() }} bars</option>
+        }
+      </select>
+    </label>
+
+    <label class="control-group">
+      <span>Master ({{ (projectService.masterVolume() * 100).toFixed(0) }}%)</span>
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        [value]="projectService.masterVolume()"
+        (input)="onMasterVolumeChange($event)"
+      />
+    </label>
+  </div>
+
+  <div class="quick-actions">
+    <button
+      type="button"
+      class="y2k-btn btn-demo"
+      [disabled]="sampleLibrary.samples().length === 0"
+      (click)="onLoadDemo()"
+    >
+      ★ Demo Y2K
+    </button>
+    <button
+      type="button"
+      class="y2k-btn btn-export"
+      [disabled]="!hasAnyClips() || audioExport.isExporting()"
+      title="Renderizar y descargar la mezcla actual en formato WAV (PCM 16-bit 44.1kHz)"
+      (click)="onExportWav()"
+    >
+      @if (audioExport.isExporting()) {
+        ⏳ Exportando...
+      } @else {
+        ⬇ Exportar WAV
+      }
+    </button>
+    @if (auth.isAuthenticated()) {
+      <button
+        type="button"
+        class="y2k-btn btn-account"
+        [disabled]="persistence.isBusy()"
+        title="Guardar proyecto actual en PostgreSQL"
+        (click)="onQuickSave()"
+      >
+        💾 Guardar
+      </button>
+      <button
+        type="button"
+        class="y2k-btn btn-account"
+        title="Ver mis canciones guardadas y opciones de cuenta"
+        (click)="showAccountModal.set(true)"
+      >
+        👤 {{ auth.user()?.username }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="y2k-btn btn-account"
+        title="Modo prueba activo. Inicia sesión o regístrate para guardar tus canciones"
+        (click)="showAccountModal.set(true)"
+      >
+        👤 Modo Prueba · Entrar
+      </button>
+    }
+    <button type="button" class="y2k-btn" (click)="onClearClips()">Limpiar</button>
+  </div>
+</header>
+
+@if (showAccountModal()) {
+  <app-auth-songs-modal (closed)="showAccountModal.set(false)" />
+}
+
+@if (persistence.statusMessage() && !showAccountModal()) {
+  <div class="status-banner" role="status">
+    {{ persistence.statusMessage() }}
+  </div>
+}
+
+@if (scheduler.lastError() || sampleLibrary.error() || audioExport.exportError() || (persistence.error() && !showAccountModal())) {
+  <div class="error-banner" role="alert">
+    <strong>Aviso:</strong>
+    {{ scheduler.lastError() || audioExport.exportError() || persistence.error() || sampleLibrary.error() }}
+  </div>
+}

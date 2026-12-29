@@ -1,0 +1,165 @@
+<section class="deck-shell" aria-label="Mini DJ Deck de edición de clip">
+  @if (selectedContext(); as ctx) {
+    <div class="deck-body">
+      <div class="turntable-unit" title="Plato visual sincronizado con la velocidad del clip">
+        <div
+          class="vinyl-platter"
+          [class.spinning]="isSpinning()"
+          [style.animation-duration]="spinDurationSeconds()"
+        >
+          <div class="vinyl-grooves"></div>
+          <div class="vinyl-label" [style.background]="ctx.track.color">
+            <span class="vinyl-spindle"></span>
+          </div>
+          <div class="vinyl-marker"></div>
+        </div>
+        <div class="deck-track-info">
+          <div class="deck-title-row">
+            <span class="deck-badge">CLIP DECK</span>
+            <strong class="deck-sample-name" [title]="selectedSample()?.name ?? ctx.clip.sampleId">
+              {{ selectedSample()?.name ?? ctx.clip.sampleId }}
+            </strong>
+          </div>
+          <div class="deck-submeta">
+            @if (selectedSample(); as sample) {
+              <span>{{ sample.type.toUpperCase() }}</span>
+              @if (sample.type === 'loop') {
+                <span>· Orig {{ sample.originalBpm }} BPM</span>
+              }
+            }
+            @if (timingSummary(); as timing) {
+              <span>· Rate {{ timing.playbackRate.toFixed(2) }}×</span>
+              <span>· {{ timing.effectivePlayDurationSeconds.toFixed(2) }}s</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-controls">
+        <div class="deck-module">
+          <span class="module-label">Pista e Inicio (Beat {{ ctx.clip.startBeat }})</span>
+          <div class="module-row">
+            <select
+              class="deck-select"
+              aria-label="Mover clip a otra pista"
+              [value]="ctx.track.id"
+              (change)="onTargetTrackChange($event)"
+            >
+              @for (track of projectService.tracks(); track track.id) {
+                <option [value]="track.id">{{ track.name }}</option>
+              }
+            </select>
+            <button type="button" class="mini-pill" title="Mover 1 beat atrás" (click)="nudgeStartBeat(-1)">-1</button>
+            <input
+              class="deck-number"
+              type="number"
+              min="0"
+              [max]="projectService.totalBeats() - 0.5"
+              step="0.5"
+              [value]="ctx.clip.startBeat"
+              (change)="onStartBeatInput($event)"
+            />
+            <button type="button" class="mini-pill" title="Mover 1 beat adelante" (click)="nudgeStartBeat(1)">+1</button>
+          </div>
+        </div>
+
+        <div class="deck-module">
+          <span class="module-label">Duración ({{ ctx.clip.durationBeats }} beats)</span>
+          <div class="module-row">
+            @for (preset of durationPresets; track preset) {
+              <button
+                type="button"
+                class="mini-pill"
+                [class.active]="ctx.clip.durationBeats === preset"
+                (click)="onDurationChange(preset)"
+              >
+                {{ preset }}b
+              </button>
+            }
+            <input
+              type="range"
+              min="0.5"
+              [max]="projectService.totalBeats()"
+              step="0.5"
+              [value]="ctx.clip.durationBeats"
+              (input)="onDurationInput($event)"
+            />
+          </div>
+        </div>
+
+        <div class="deck-module">
+          <span class="module-label" title="Multiplica el playbackRate (también modifica el tono/pitch)">
+            Velocidad / Pitch ({{ clipMultiplier().toFixed(2) }}×)
+          </span>
+          <div class="module-row">
+            @for (spd of speedPresets; track spd) {
+              <button
+                type="button"
+                class="mini-pill"
+                [class.active]="clipMultiplier() === spd"
+                (click)="onSpeedChange(spd)"
+              >
+                {{ spd }}×
+              </button>
+            }
+            <input
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.05"
+              [value]="clipMultiplier()"
+              (input)="onSpeedInput($event)"
+            />
+          </div>
+        </div>
+
+        <div class="deck-module deck-vol-module">
+          <span class="module-label">Vol Clip ({{ (ctx.clip.volume * 100).toFixed(0) }}%)</span>
+          <div class="module-row">
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.02"
+              [value]="ctx.clip.volume"
+              (input)="onVolumeInput($event)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="deck-actions">
+        <button type="button" class="deck-btn btn-yellow" title="Escuchar sample original" (click)="onPreviewSelected()">
+          ▶ Escuchar
+        </button>
+        <button
+          type="button"
+          class="deck-btn"
+          [class.btn-mute-on]="ctx.clip.muted"
+          title="Silenciar este clip (Mute)"
+          (click)="onToggleMute()"
+        >
+          M
+        </button>
+        <button type="button" class="deck-btn" title="Duplicar clip justo a continuación" (click)="onDuplicateClip()">
+          ⧉ Duplicar
+        </button>
+        <button type="button" class="deck-btn btn-danger" title="Eliminar este clip" (click)="onDeleteClip()">
+          ×
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="deck-idle">
+      <div class="vinyl-platter vinyl-small" [class.spinning]="isSpinning()">
+        <div class="vinyl-grooves"></div>
+        <div class="vinyl-label vinyl-idle-label"><span class="vinyl-spindle"></span></div>
+      </div>
+      <div class="idle-copy">
+        <strong>DJ Clip Deck:</strong> Haz clic en cualquier bloque de la línea temporal para ajustar su
+        <strong>beat de inicio</strong>, <strong>duración en beats</strong>, <strong>velocidad/pitch</strong> y
+        <strong>volumen</strong>, o arrástralo directamente a otro beat o pista.
+      </div>
+    </div>
+  }
+</section>

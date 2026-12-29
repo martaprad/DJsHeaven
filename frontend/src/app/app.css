@@ -1,0 +1,78 @@
+.studio-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  background: #1e293b;
+}
+
+.studio-layout > app-transport-bar,
+.studio-layout > app-track-mixer {
+  flex-shrink: 0;
+}
+
+.studio-workspace {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.studio-workspace > app-sample-browser {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.studio-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.studio-main > app-timeline-grid {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.studio-main > app-clip-deck {
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .studio-layout {
+    height: auto;
+    min-height: 100dvh;
+    width: 100%;
+    overflow-y: auto;
+  }
+
+  .studio-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 320px minmax(360px, auto);
+    overflow: visible;
+  }
+
+  .studio-main {
+    height: auto;
+    overflow: visible;
+  }
+
+  .studio-main > app-timeline-grid {
+    min-height: 320px;
+    max-height: 55vh;
+  }
+}

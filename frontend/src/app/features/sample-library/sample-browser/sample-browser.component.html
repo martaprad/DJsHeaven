@@ -1,0 +1,117 @@
+<aside class="library-panel" aria-label="Biblioteca de samples">
+  <div class="library-header">
+    <h2>Biblioteca de Samples</h2>
+    <span class="count-pill">{{ library.filteredSamples().length }} / {{ library.samples().length }}</span>
+  </div>
+
+  <div class="library-filters">
+    <input
+      class="search-input"
+      type="search"
+      placeholder="Buscar por nombre o etiqueta..."
+      [value]="library.searchQuery()"
+      (input)="onSearchInput($event)"
+    />
+
+    <div class="type-tabs" role="group" aria-label="Filtrar por tipo">
+      <button
+        type="button"
+        [class.active]="library.selectedType() === 'all'"
+        (click)="onSelectType('all')"
+      >
+        Todos
+      </button>
+      <button
+        type="button"
+        [class.active]="library.selectedType() === 'loop'"
+        (click)="onSelectType('loop')"
+      >
+        Loops
+      </button>
+      <button
+        type="button"
+        [class.active]="library.selectedType() === 'one-shot'"
+        (click)="onSelectType('one-shot')"
+      >
+        One-Shots
+      </button>
+    </div>
+
+    <div class="category-chips">
+      <button
+        type="button"
+        class="chip"
+        [class.active]="library.selectedCategory() === 'all'"
+        (click)="onSelectCategory('all')"
+      >
+        Todas
+      </button>
+      @for (cat of categories; track cat.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.active]="library.selectedCategory() === cat.id"
+          (click)="onSelectCategory(cat.id)"
+        >
+          {{ cat.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <p class="helper-hint">
+    Arrastra un sample a la rejilla, pulsa <strong>+</strong> o selecciona uno y haz clic en un beat.
+  </p>
+
+  <div class="sample-list">
+    @if (library.loading()) {
+      <p class="empty-state">Cargando catálogo externo...</p>
+    } @else if (library.filteredSamples().length === 0) {
+      <p class="empty-state">No hay samples que coincidan con el filtro actual.</p>
+    } @else {
+      @for (sample of library.filteredSamples(); track sample.id) {
+        <div
+          class="sample-card"
+          [class.selected]="activeSampleId() === sample.id"
+          draggable="true"
+          (click)="selectSample(sample)"
+          (dragstart)="onDragStart($event, sample)"
+        >
+          <div class="sample-main">
+            <div class="sample-title">{{ sample.name }}</div>
+            <div class="sample-badges">
+              <span class="badge badge-cat">{{ sample.category }}</span>
+              <span class="badge" [class.badge-loop]="sample.type === 'loop'" [class.badge-oneshot]="sample.type === 'one-shot'">
+                {{ sample.type }}
+              </span>
+              @if (sample.type === 'loop') {
+                <span class="meta-text">{{ sample.originalBpm }} BPM · {{ sample.beats }}b</span>
+              } @else {
+                <span class="meta-text">{{ sample.duration.toFixed(2) }}s</span>
+              }
+            </div>
+          </div>
+
+          <div class="sample-actions">
+            <button
+              type="button"
+              class="icon-btn btn-preview"
+              title="Previsualizar sample"
+              (click)="previewSample(sample, $event)"
+            >
+              ▶
+            </button>
+            <button
+              type="button"
+              class="icon-btn btn-add"
+              title="Añadir a la pista seleccionada"
+              (click)="quickAddToSelectedTrack(sample, $event)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</aside>

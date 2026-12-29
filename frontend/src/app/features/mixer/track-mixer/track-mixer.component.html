@@ -1,0 +1,74 @@
+<section class="mixer-shell" aria-label="Mezclador de pistas">
+  <div class="mixer-header">
+    <h2>Mezclador (GainNode + StereoPannerNode)</h2>
+    <span class="mixer-note">Volumen lineal 0..1 · Pan -1 (Izq) a +1 (Der)</span>
+  </div>
+
+  <div class="mixer-strips">
+    @for (track of projectService.tracks(); track track.id) {
+      <div
+        class="channel-strip"
+        [class.is-selected]="projectService.selectedTrackId() === track.id"
+        (click)="projectService.selectedTrackId.set(track.id)"
+      >
+        <div class="strip-accent" [style.background]="track.color"></div>
+        <div class="strip-name" [title]="track.name">{{ track.name }}</div>
+
+        <label class="strip-control">
+          <span>Vol {{ (track.volume * 100).toFixed(0) }}%</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            [value]="track.volume"
+            (input)="onVolumeChange(track, $event)"
+          />
+        </label>
+
+        <label class="strip-control">
+          <span>Pan {{ formatPan(track.pan) }}</span>
+          <input
+            type="range"
+            min="-1"
+            max="1"
+            step="0.05"
+            [value]="track.pan"
+            (input)="onPanChange(track, $event)"
+          />
+        </label>
+
+        <div class="strip-buttons">
+          <button
+            type="button"
+            class="ms-btn"
+            [class.mute-active]="track.muted"
+            title="Silenciar esta pista (Mute)"
+            (click)="onToggleMute(track)"
+          >
+            M
+          </button>
+          <button
+            type="button"
+            class="ms-btn"
+            [class.solo-active]="track.solo"
+            title="Escuchar solo esta pista (Solo)"
+            (click)="onToggleSolo(track)"
+          >
+            S
+          </button>
+          @if (projectService.tracks().length > 1) {
+            <button
+              type="button"
+              class="ms-btn del-btn"
+              title="Eliminar pista"
+              (click)="onRemoveTrack(track)"
+            >
+              ×
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,377 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.timeline-shell,
+.timeline-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.timeline-shell {
+  height: 100%;
+  background: #334155;
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.timeline-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.85rem;
+  background: linear-gradient(#475569, #334155);
+  border-bottom: 2px solid #1e293b;
+  flex-wrap: wrap;
+}
+
+.timeline-title,
+.toolbar-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.timeline-title h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.selected-pill,
+.hint-pill {
+  font-size: 0.72rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+}
+
+.selected-pill {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.hint-pill {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+.add-track-btn {
+  padding: 0.28rem 0.6rem;
+  border-radius: 5px;
+  border: 1px solid #a16207;
+  background: linear-gradient(#fde047, #eab308);
+  color: #1c1917;
+  font-weight: 700;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.timeline-scroll {
+  flex: 1;
+  overflow: auto;
+}
+
+.timeline-header-row {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #1e293b;
+  border-bottom: 2px solid #0f172a;
+}
+
+.track-label-col,
+.playhead-track-spacer {
+  width: 155px;
+  flex-shrink: 0;
+}
+
+.track-label-col {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  border-right: 2px solid #0f172a;
+  background: #1e293b;
+}
+
+.header-cell {
+  z-index: 7;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+}
+
+.ruler-track {
+  flex: 1;
+  display: flex;
+}
+
+.ruler-bar {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid #f97316;
+  padding: 0.18rem 0.25rem 0.12rem;
+  font-family: Consolas, monospace;
+}
+
+.bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.bar-num {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #fde047;
+}
+
+.bar-ts-select {
+  background: #0f172a;
+  color: #fb923c;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 0.04rem 0.18rem;
+  cursor: pointer;
+}
+
+.bar-pulses {
+  display: flex;
+  margin-top: 0.1rem;
+}
+
+.pulse-num {
+  flex: 1;
+  font-size: 0.6rem;
+  color: #94a3b8;
+}
+
+.tracks-container {
+  position: relative;
+}
+
+.track-row {
+  display: flex;
+  height: 50px;
+  border-bottom: 1px solid #1e293b;
+  background: #273449;
+}
+
+.track-row:nth-child(even) {
+  background: #1f2b3d;
+}
+
+.track-row.selected-track {
+  outline: 2px solid #f97316;
+  outline-offset: -2px;
+}
+
+.track-row.muted-track {
+  opacity: 0.5;
+}
+
+.track-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.3rem 0.6rem;
+  border-left: 6px solid #f97316;
+  cursor: pointer;
+}
+
+.track-name-input,
+.clip-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-name-input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.05rem 0.2rem;
+  margin-left: -0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.track-name-input:hover {
+  border-color: #475569;
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.track-name-input:focus {
+  outline: none;
+  border-color: #fde047;
+  background: #0f172a;
+  color: #fde047;
+}
+
+.track-clip-count {
+  font-size: 0.65rem;
+  color: #94a3b8;
+}
+
+.track-lane,
+.playhead-rail {
+  position: relative;
+  flex: 1;
+}
+
+.beat-cells-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.beat-cell {
+  border-left: 1px solid rgba(148, 163, 184, 0.16);
+  cursor: crosshair;
+}
+
+.beat-cell:hover {
+  background: rgba(251, 146, 60, 0.18);
+}
+
+.beat-cell.drop-target {
+  background: rgba(250, 204, 21, 0.35);
+  outline: 2px dashed #fde047;
+  outline-offset: -2px;
+}
+
+.beat-cell.bar-start {
+  border-left: 1px solid rgba(251, 146, 60, 0.5);
+}
+
+.tracks-container.clip-drag-passthrough .placed-clip {
+  pointer-events: none;
+}
+
+.clips-layer {
+  position: absolute;
+  inset: 4px 0;
+  pointer-events: none;
+}
+
+.placed-clip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 2px 4px rgba(0, 0, 0, 0.35);
+  padding: 0.2rem 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  pointer-events: auto;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.placed-clip.clip-muted {
+  opacity: 0.45;
+  filter: grayscale(0.75);
+}
+
+.placed-clip.clip-selected {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px #fde047;
+  z-index: 2;
+}
+
+.placed-clip.clip-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.clip-info,
+.clip-btns {
+  display: flex;
+  align-items: center;
+}
+
+.clip-info {
+  gap: 0.28rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.clip-rate-badge {
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 0.04rem 0.25rem;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fde047;
+  font-family: Consolas, monospace;
+  flex-shrink: 0;
+}
+
+.clip-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.clip-btns {
+  gap: 0.16rem;
+  flex-shrink: 0;
+}
+
+.clip-mini-btn {
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  border: 1px solid rgba(15, 23, 42, 0.55);
+  background: rgba(15, 23, 42, 0.55);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.clip-mini-btn.active {
+  background: #facc15;
+  color: #0f172a;
+}
+
+.clip-del:hover {
+  background: #dc2626;
+}
+
+.playhead-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.playhead-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #fde047;
+  box-shadow: 0 0 8px #fde047;
+}

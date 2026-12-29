@@ -1,0 +1,60 @@
+# ============================================================
+# DJsHeaven - Root .gitignore
+# ============================================================
+
+# Environment variables & secrets (NEVER commit real credentials)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.secret
+*credentials*.json
+*token*.json
+
+# External audio library (audio files must NOT be versioned in Git)
+local-audio-storage/
+*.wav
+*.WAV
+*.mp3
+*.MP3
+*.ogg
+*.OGG
+*.flac
+*.FLAC
+*.aiff
+*.aif
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/out-tsc/
+frontend/coverage/
+frontend/tmp/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Future Python / FastAPI backend
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Caches, logs and temporary files
+*.log
+.cache/
+tmp/
+temp/
+
+# IDEs & OS
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

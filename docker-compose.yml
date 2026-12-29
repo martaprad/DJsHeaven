@@ -1,0 +1,48 @@
+# ============================================================
+# DJsHeaven - Docker Compose
+#
+# Modo 1 (por defecto, conectado a tu PostgreSQL 17 local en Windows):
+#   Configura DOCKER_DATABASE_URL en .env apuntando a host.docker.internal:5432
+#   y ejecuta: docker compose up --build
+#
+# Modo 2 (100% aislado en contenedores con Postgres propio + init.sql):
+#   docker compose --profile docker-db up --build
+# ============================================================
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: djsheaven-api
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: "${DOCKER_DATABASE_URL:-postgresql://djsheaven_app:djsheaven_dev_password@host.docker.internal:5432/djsheaven}"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-dev-only-change-this-secret-key-at-least-32-bytes}"
+      JWT_EXPIRE_MINUTES: "${JWT_EXPIRE_MINUTES:-10080}"
+      API_CORS_ORIGINS: "${API_CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200}"
+      SHOW_ADMIN_ENDPOINTS_IN_DOCS: "${SHOW_ADMIN_ENDPOINTS_IN_DOCS:-true}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  db:
+    image: postgres:17-alpine
+    container_name: djsheaven-postgres
+    profiles: ["docker-db"]
+    environment:
+      POSTGRES_DB: djsheaven
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${DOCKER_POSTGRES_ADMIN_PASSWORD:-postgres_dev_admin}"
+    ports:
+      - "5433:5432"
+    volumes:
+      - djsheaven_pgdata:/var/lib/postgresql/data
+      - ./backend/db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+
+volumes:
+  djsheaven_pgdata:

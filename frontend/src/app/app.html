@@ -1,0 +1,13 @@
+<div class="studio-layout">
+  <app-transport-bar />
+
+  <div class="studio-workspace">
+    <app-sample-browser (sampleSelected)="onSampleSelected($event)" />
+    <main class="studio-main">
+      <app-timeline-grid [selectedSample]="selectedSample()" />
+      <app-clip-deck />
+    </main>
+  </div>
+
+  <app-track-mixer />
+</div>

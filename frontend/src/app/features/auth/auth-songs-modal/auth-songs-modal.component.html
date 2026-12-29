@@ -1,0 +1,134 @@
+<div class="modal-backdrop" (click)="closed.emit()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="Cuenta y canciones guardadas" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>
+        @if (auth.isAuthenticated()) {
+          Mis Canciones · {{ auth.user()?.username }}
+        } @else {
+          Cuenta DJsHeaven (Modo Prueba)
+        }
+      </h2>
+      <button type="button" class="close-btn" aria-label="Cerrar" (click)="closed.emit()">×</button>
+    </div>
+
+    <div class="modal-body">
+      @if (!auth.isAuthenticated()) {
+        <p class="trial-info">
+          Actualmente estás en <strong>Modo Prueba</strong>. Crea una cuenta simple (solo usuario y
+          contraseña, sin email) o inicia sesión para guardar tus composiciones en PostgreSQL y
+          recuperarlas en cualquier momento.
+        </p>
+
+        <div class="mode-tabs">
+          <button type="button" [class.active]="authMode() === 'login'" (click)="setMode('login')">
+            Iniciar sesión
+          </button>
+          <button type="button" [class.active]="authMode() === 'register'" (click)="setMode('register')">
+            Crear cuenta
+          </button>
+        </div>
+
+        <form class="auth-form" (ngSubmit)="onSubmitAuth()">
+          <label>
+            <span>Usuario (mín. 3 caracteres, sin espacios)</span>
+            <input
+              type="text"
+              name="username"
+              required
+              minlength="3"
+              maxlength="50"
+              autocomplete="username"
+              [(ngModel)]="username"
+            />
+          </label>
+
+          <label>
+            <span>Contraseña (mín. 6 caracteres)</span>
+            <input
+              type="password"
+              name="password"
+              required
+              minlength="6"
+              maxlength="128"
+              autocomplete="current-password"
+              [(ngModel)]="password"
+            />
+          </label>
+
+          @if (auth.error()) {
+            <div class="msg-error">{{ auth.error() }}</div>
+          }
+
+          <button type="submit" class="primary-btn" [disabled]="auth.isLoading() || username.trim().length < 3 || password.length < 6">
+            @if (auth.isLoading()) {
+              Conectando...
+            } @else if (authMode() === 'register') {
+              Crear cuenta y entrar
+            } @else {
+              Entrar
+            }
+          </button>
+        </form>
+      } @else {
+        <div class="user-bar">
+          <span>Sesión activa: <strong>{{ auth.user()?.username }}</strong> (protegida con Argon2id + RLS)</span>
+          <button type="button" class="secondary-btn" (click)="onLogout()">Cerrar sesión</button>
+        </div>
+
+        <div class="save-actions">
+          <button type="button" class="primary-btn" [disabled]="persistence.isBusy()" (click)="onSaveCurrent(false)">
+            @if (projectService.project().id) {
+              💾 Guardar cambios en "{{ projectService.project().name }}"
+            } @else {
+              💾 Guardar "{{ projectService.project().name }}"
+            }
+          </button>
+          @if (projectService.project().id) {
+            <button type="button" class="secondary-btn" [disabled]="persistence.isBusy()" (click)="onSaveCurrent(true)">
+              Guardar como nueva
+            </button>
+          }
+        </div>
+
+        @if (persistence.statusMessage()) {
+          <div class="msg-ok">{{ persistence.statusMessage() }}</div>
+        }
+        @if (persistence.error()) {
+          <div class="msg-error">{{ persistence.error() }}</div>
+        }
+
+        <div class="songs-section">
+          <div class="songs-title-row">
+            <h3>Tus composiciones guardadas ({{ persistence.savedSongs().length }})</h3>
+            <button type="button" class="secondary-btn" [disabled]="persistence.isBusy()" (click)="persistence.refreshSongs()">
+              ↻ Actualizar
+            </button>
+          </div>
+
+          @if (persistence.savedSongs().length === 0) {
+            <p class="empty-songs">Todavía no has guardado ninguna canción en tu cuenta.</p>
+          } @else {
+            <div class="songs-list">
+              @for (song of persistence.savedSongs(); track song.id) {
+                <div class="song-row" [class.current-song]="projectService.project().id === song.id">
+                  <div class="song-meta">
+                    <strong>{{ song.name }}</strong>
+                    <span>{{ song.bpm }} BPM · {{ song.total_bars }} bars · {{ song.updated_at | date: 'short' }}</span>
+                  </div>
+                  <div class="song-btns">
+                    <button type="button" class="load-btn" [disabled]="persistence.isBusy()" (click)="onLoadSong(song.id)">
+                      Cargar
+                    </button>
+                    <button type="button" class="del-btn" [disabled]="persistence.isBusy()" (click)="onDeleteSong(song.id)">
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
